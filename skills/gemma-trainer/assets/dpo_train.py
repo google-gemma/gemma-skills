@@ -126,7 +126,11 @@ def load_model_and_processor(
     logger.info(
         "Loading base model %s with HF transformers...", base_model_name
     )
-    processor = auto_processor_cls.from_pretrained("google/gemma-4-E2B-it")
+    # Use the matching instruction-tuned processor for the chat template.
+    processor_model_id = base_model_name
+    if base_model_name.startswith("google/gemma-4-") and "-it" not in base_model_name:
+      processor_model_id = f"{base_model_name}-it"
+    processor = auto_processor_cls.from_pretrained(processor_model_id)
     model = auto_model_cls.from_pretrained(base_model_name, **model_kwargs)
 
     logger.info("Mounting trainable SFT adapter from %s...", adapter_path)
